@@ -139,4 +139,11 @@ document.addEventListener('keydown', e => {
   if (/^[0-9.+%=]$/.test(k) || ['×','÷','−','C','⌫'].includes(k)) { e.preventDefault(); press(k); }
 });
 if (localStorage.getItem('achievement1337')) $('secret').hidden=false;
-$('secret').onclick = () => show('editDialog');
+$('secret').onclick = () => {
+  show('editDialog');
+  $('editVideo').play().catch(() => {});
+};
+$('editDialog').addEventListener('close', () => {
+  $('editVideo').pause();
+  $('editVideo').currentTime = 0;
+});
