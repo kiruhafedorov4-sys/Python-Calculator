@@ -24,6 +24,28 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Arrange uploaded source files
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import shutil
+          files = {
+              'build.gradle': 'android/build.gradle',
+              'app-build.gradle': 'android/app/build.gradle',
+              'settings.gradle': 'android/settings.gradle',
+              'gradle.properties': 'android/gradle.properties',
+              'AndroidManifest.xml': 'android/app/src/main/AndroidManifest.xml',
+              'MainActivity.java': 'android/app/src/main/java/app/subjectcalculator/MainActivity.java',
+              'core.test.js': 'tests/core.test.js',
+              'test_storage.py': 'tests/test_storage.py',
+              'setup-signing.ps1': 'scripts/setup-signing.ps1',
+          }
+          for source, target in files.items():
+              if Path(source).is_file():
+                  dest = Path(target)
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.move(source, dest)
+          PY
       - name: Test
         run: |
           python -m unittest discover -s tests -v
