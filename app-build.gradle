@@ -14,8 +14,15 @@ android {
         release {
             if (System.getenv('ANDROID_KEYSTORE_PATH')) {
                 storeFile file(System.getenv('ANDROID_KEYSTORE_PATH'))
+                storeType 'PKCS12'
                 storePassword System.getenv('ANDROID_STORE_PASSWORD')
-                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                def keystore = java.security.KeyStore.getInstance('PKCS12')
+                file(System.getenv('ANDROID_KEYSTORE_PATH')).withInputStream {
+                    keystore.load(it, System.getenv('ANDROID_STORE_PASSWORD').toCharArray())
+                }
+                def keys = java.util.Collections.list(keystore.aliases()).findAll { keystore.isKeyEntry(it) }
+                if (keys.size() != 1) throw new GradleException('Expected one signing key')
+                keyAlias keys[0]
                 keyPassword System.getenv('ANDROID_KEY_PASSWORD')
             }
         }
