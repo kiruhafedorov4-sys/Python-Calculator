@@ -1,0 +1,14 @@
+const assert = require('node:assert/strict');
+const {evaluateFormula: ev, variablesOf, validateDatabase} = require('../web/core');
+assert.equal(ev('2+3*4'), 14);
+assert.equal(ev('(2+3)^2'), 25);
+assert.equal(ev('100*15%'), 15);
+assert.equal(ev('S / t', {S: 100, t: 4}), 25);
+assert.equal(ev('-2*3'), -6);
+assert.equal(ev('1e3+2'), 1002);
+assert.deepEqual(variablesOf('путь / время + pi'), ['путь', 'время']);
+assert.throws(() => ev('1/0'));
+assert.throws(() => ev('alert(1)'));
+assert.throws(() => validateDatabase([{name:'',formulas:[]}]));
+assert.deepEqual(validateDatabase([{name:'Физика',formulas:[{name:'Скорость',formula:'s/t'}]}])[0].name, 'Физика');
+console.log('Arithmetic and database tests passed');
